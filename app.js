@@ -297,9 +297,13 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); if (e.shiftKey) { step(1); } else { go(cur, at + 5); } }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (e.shiftKey) { step(-1); } else { go(cur, at - 5); } }
   });
-  if ('mediaSession' in navigator) {
-    [['play', play], ['pause', pause], ['previoustrack', function () { step(-1); }], ['nexttrack', function () { step(1); }], ['seekto', function (d) { go(cur, d.seekTime); }]].forEach(function (x) { try { navigator.mediaSession.setActionHandler(x[0], x[1]); } catch (e) { } });
+  /* 锁屏上的键。苹果要等真的放起来以后才肯记下这些键：早登记的会被丢掉，锁屏就只剩默认的前后十秒。
+     所以每次开始出声都重新登记一遍，并且明说不要十秒键，把位置留给上一首、下一首。 */
+  function keys() {
+    if (!('mediaSession' in navigator)) { return; }
+    [['seekbackward', null], ['seekforward', null], ['play', play], ['pause', pause], ['previoustrack', function () { wantPlay = true; step(-1); }], ['nexttrack', function () { wantPlay = true; step(1); }], ['seekto', function (d) { go(cur, d.seekTime); }]].forEach(function (x) { try { navigator.mediaSession.setActionHandler(x[0], x[1]); } catch (e) { } });
   }
+  keys(); A.addEventListener('playing', keys);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { follow(true); wake(); } });
   window.addEventListener('hashchange', function () { var i = songs.findIndex(function (s) { return s.id === location.hash.slice(1); }); if (i >= 0 && i !== cur) { go(i, 0); } });
   var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(size, 60); });
