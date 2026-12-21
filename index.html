@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>别处有歌</title>
+<meta name="description" content="几个不同世界里的歌，接成一条带子。拖到哪首，就听哪首。">
+<meta property="og:title" content="别处有歌">
+<meta property="og:description" content="几个不同世界里的歌，接成一条带子。拖到哪首，就听哪首。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://willwefind.github.io/elsewhere/">
+<meta property="og:image" content="https://willwefind.github.io/elsewhere/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16262E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" aria-live="off"></div>
+
+<section id="deck" aria-label="播放">
+  <div id="head">
+    <button id="mode" type="button"></button>
+    <button id="prev" type="button" aria-label="上一首"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2.4v12H4zM16.5 4v12L7.6 10z"/></svg></button>
+    <button id="play" type="button" aria-label="播放"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M5 2.6v14.8L17.6 10z"/><path class="i-pause" d="M4.6 3h3.8v14H4.6zM11.6 3h3.8v14h-3.8z"/></svg></button>
+    <button id="next" type="button" aria-label="下一首"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 4H16v12h-2.4zM3.5 4v12l8.9-6z"/></svg></button>
+    <span id="time"><b>0:00</b><i>0:00</i><em>在取歌</em></span>
+  </div>
+  <canvas id="tape" tabindex="0" role="slider" aria-label="所有的歌接成的带子，左右拖动换歌或快进" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+  <span id="needle" aria-hidden="true"></span>
+  <p id="hint" hidden>左右拖这条带子，换一首歌</p>
+</section>
+
+<section id="shelf" role="dialog" aria-modal="true" aria-label="目录" hidden></section>
+<p id="msg" role="status"></p>
+<noscript>这个播放器要打开 JavaScript 才能放歌。</noscript>
+<script src="app.js"></script>
+</body>
+</html>

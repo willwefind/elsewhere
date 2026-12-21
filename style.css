@@ -1,0 +1,190 @@
+/* 别处有歌 —— 一首歌一块颜色。颜色都从那首歌的画里取，写在每一页的 --bg / --ink / --dot 上 */
+@font-face{font-family:Poster;src:url(fonts/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hand;src:url(fonts/reenie.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fell;src:url(fonts/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fell;font-style:italic;src:url(fonts/fell-i.woff2) format("woff2");font-display:swap}
+@font-face{font-family:OldSong;src:url(fonts/old-song.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Huiwen;src:url(fonts/huiwen.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Narrow;src:url(fonts/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+
+:root{
+  --song:OldSong,"Songti SC","Noto Serif SC","Noto Serif JP",STSong,serif;
+  --text:Huiwen,OldSong,"Songti SC","Noto Serif SC","Noto Serif JP",STSong,serif;
+  --num:Narrow,"Arial Narrow",sans-serif;
+  --tape:104px; --head:60px; --deck:calc(var(--tape) + var(--head) + env(safe-area-inset-bottom));
+  --pad:clamp(20px,3.4vw,56px);
+  --turn:cubic-bezier(.7,0,.16,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#121212;color:#F1E4D0;font:16px/1.75 var(--text);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ── 一页 ── */
+#stage{position:fixed;inset:0;bottom:calc(var(--tape) + env(safe-area-inset-bottom));overflow:hidden}
+.scene{position:absolute;inset:0;display:flex;background:var(--bg);color:var(--ink);will-change:clip-path}
+.scene.in{animation:turn .62s var(--turn) both}
+.scene.in.back{animation-name:turnback}
+@keyframes turn{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes turnback{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+.plate{flex:none;height:100%;width:clamp(30vw,calc((100dvh - var(--tape)) * var(--r)),50vw);background:var(--ink);overflow:hidden}
+.plate img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 30%;transition:object-position 1.2s linear}
+
+.field{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 var(--pad) calc(var(--head) + 22px)}
+.top{flex:none;display:flex;justify-content:space-between;align-items:center;height:72px;gap:20px}
+.mark{font:400 21px/1 var(--song);letter-spacing:.14em;white-space:nowrap}
+.top nav{display:flex;gap:26px;font-size:16px;white-space:nowrap}
+.top nav button{padding:12px 0;border-bottom:1px solid transparent;line-height:1.2}
+.top nav button:hover{border-color:currentColor}
+.top .b-words{display:none}
+
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.about{flex:none;padding-top:clamp(4px,2.2vh,26px)}
+.title{font-weight:400;overflow-wrap:break-word;text-wrap:balance}
+.f-poster .title{font-family:Poster,Impact,var(--song);line-height:1.02;text-transform:uppercase;letter-spacing:-.004em}
+.f-hand .title{font-family:Hand,"Segoe Print",var(--song);line-height:.8;letter-spacing:-.01em}
+.f-fell .title{font-family:Fell,Georgia,var(--song);line-height:.98;letter-spacing:-.018em}
+.g-xie .title{font-style:italic}
+.zh{font:400 clamp(26px,3vw,46px)/1.25 var(--song);letter-spacing:.08em;margin-top:.5em}
+.who{margin-top:18px;font-size:16px;line-height:1.5}
+.who b{font-weight:400;margin-right:1.1em}
+.note{max-width:36em;text-wrap:pretty;margin-top:4px;font-size:16px}
+.f-fell .who{margin-top:28px}
+
+/* ── 词：正在唱的那句站着，前后几句低下去 ── */
+.words{flex:1;min-height:0;margin-top:clamp(14px,3vh,34px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.words::-webkit-scrollbar{display:none}
+.words p{min-height:.9em}
+.words .tr{display:block;font:400 .56em/1.6 var(--text);opacity:.85;letter-spacing:.02em}
+.f-poster .words{font-family:Narrow,var(--text);font-weight:400}
+.f-hand .words{font-family:Hand,var(--text)}
+.f-fell .words{font-family:Fell,Georgia,var(--text)}
+.words.read{font-size:21px;line-height:1.5}
+.f-hand .words.read{font-size:29px;line-height:1.12}
+.words.sung{font-size:clamp(25px,2.35vw,36px);line-height:1.24}
+.words.sung::before,.words.sung::after{content:"";display:block;height:42%}
+.words.sung p{padding:.2em 0;opacity:.17;cursor:pointer;transition:opacity .5s}
+.words.sung p[data-d="2"]{opacity:.28}.words.sung p[data-d="1"]{opacity:.46}
+.words.sung p[data-d="0"]{opacity:1}
+.words.sung p:hover{opacity:.75}
+.words.sung p[data-d="0"]:hover{opacity:1}
+
+/* ── 中文和日文：竖着，从右往左 ── */
+.v .body{flex-direction:row-reverse;gap:clamp(18px,3vw,54px)}
+.v .about{display:flex;flex-direction:row-reverse;gap:18px;writing-mode:horizontal-tb;padding-top:0;height:100%}
+.v .title{writing-mode:vertical-rl;font-family:var(--song);line-height:1;letter-spacing:.02em;white-space:nowrap}
+.v .side{writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:flex-start;max-height:100%;padding-top:.5em}
+.v .who{margin:0}.v .who b{margin:0 0 1em}
+.v .note{margin:0 .4em 0 0;max-width:none;max-height:22em;letter-spacing:.06em}
+.v .words{writing-mode:vertical-rl;margin:0;height:100%;font-family:var(--song);letter-spacing:.08em}
+.v .words p{min-height:0;min-width:.8em;white-space:nowrap}
+.v .words.read{font-size:clamp(22px,1.95vw,30px);line-height:1.72;padding-top:clamp(20px,9vh,110px)}
+.v .words.sung{font-size:clamp(25px,2.2vw,34px);line-height:1.5;padding-top:clamp(20px,9vh,110px)}
+.v .words.sung::before,.v .words.sung::after{height:auto;width:42%}
+.v .words.sung p{padding:0 .18em}
+
+/* ── 磁头和带子 ── */
+#deck{position:fixed;left:0;right:0;bottom:0;height:var(--deck);pointer-events:none;color:var(--bg);--bg:#16262E;--ink:#F1E4D0}
+#deck:not(.up){visibility:hidden}
+#deck>*{pointer-events:auto}
+#tape{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--tape) + env(safe-area-inset-bottom));display:block;cursor:grab;touch-action:none;outline-offset:-4px}
+#tape:active{cursor:grabbing}
+#needle{position:absolute;left:50%;bottom:0;width:3px;margin-left:-1.5px;height:calc(var(--tape) + env(safe-area-inset-bottom));background:var(--dot,#E58A3C);pointer-events:none}
+#head{position:absolute;left:50%;bottom:calc(var(--tape) + env(safe-area-inset-bottom));transform:translateX(-50%);height:var(--head);display:flex;align-items:stretch;background:var(--ink);transition:background-color .4s,color .4s}
+#head button{display:flex;align-items:center;justify-content:center;width:56px}
+#head svg{width:20px;height:20px;fill:currentColor}
+#head #play{width:76px}#head #play svg{width:26px;height:26px}
+#head button:hover{background:var(--bg);color:var(--ink)}
+#head button:focus-visible{outline-offset:-4px}
+.i-pause,.on .i-play{display:none}.on .i-pause{display:inline}
+#head #mode{width:auto;min-width:132px;padding:0 18px;font-size:15px;white-space:nowrap}
+#time{min-width:132px;display:flex;align-items:center;justify-content:center;gap:9px;font:400 16px/1 var(--num);font-variant-numeric:tabular-nums}
+#time b{font-weight:500}#time i{font-style:normal;opacity:.72}
+#time em{display:none;font:400 15px/1 var(--text)}
+.slow #time i{display:none}.slow #time em{display:inline;animation:wait 1.6s steps(2,jump-none) infinite}
+@keyframes wait{from{opacity:1}to{opacity:.45}}
+#hint{position:absolute;right:var(--pad);bottom:calc(var(--tape) + env(safe-area-inset-bottom) + 14px);color:var(--ink);font-size:15px;line-height:2;pointer-events:none}
+#msg{position:fixed;left:50%;bottom:calc(var(--deck) + 16px);transform:translateX(-50%);background:#121212;color:#F4EFE4;padding:10px 18px;font-size:15px;max-width:88vw}
+#msg:empty{display:none}
+
+/* ── 目录：一摞一摞的唱片脊 ── */
+#shelf{position:fixed;inset:0;z-index:5;color-scheme:dark;scrollbar-width:thin;background:#242423;color:#EDE8DC;overflow:auto;overscroll-behavior:contain;animation:rise .5s var(--turn)}
+@keyframes rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+#shelf .top{padding:0 var(--pad);position:sticky;top:0;background:#242423;z-index:2}
+.racks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;padding:6px var(--pad) 48px;align-items:start}
+.rack{margin-bottom:30px}
+.rack h2{font:400 22px/1.2 var(--song);letter-spacing:.04em}
+.rack h2.f-poster{font-family:Poster;font-size:21px;letter-spacing:.01em}
+.rack h2.f-fell{font-family:Fell,var(--song);font-size:25px}
+.rack header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:0 0 9px;font-size:14px;line-height:1.5}
+.rack header p{flex:1 0 100%;order:3;opacity:.72}
+.only{font-size:14px;border-bottom:1px solid currentColor;line-height:1.5}
+.only[aria-pressed=true]{background:#EDE8DC;color:#242423;padding:0 8px;border-color:transparent}
+.spine{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;height:clamp(40px,calc((100dvh - 210px)/15),52px);padding:0 14px;background:var(--bg);color:var(--ink);text-align:left;transition:transform .28s var(--turn)}
+.spine:hover,.spine:focus-visible{transform:translateX(9px)}
+.spine.cur{transform:translateX(20px)}
+.spine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.spine i{font:400 14px/1 var(--num);font-variant-numeric:tabular-nums}
+.spine.f-poster span{font-family:Poster;font-size:16.5px;text-transform:uppercase;letter-spacing:.012em}
+.spine.f-hand span{font-family:Hand;font-size:29px;line-height:1.1}
+.spine.f-fell span{font-family:Fell;font-size:18.5px;line-height:1.05;white-space:normal}
+.spine.f-song span{font-family:var(--song);font-size:20px;letter-spacing:.1em}
+
+/* ── 关灯：只剩下词和带子 ── */
+.night .scene{background:#0A0A0A;color:var(--lit)}
+.night .plate,.night .note,.night .who{display:none}
+.night .title{font-size:clamp(24px,2.4vw,34px)!important;opacity:.8}
+.night .field{max-width:1080px;margin:0 auto}
+.night .top nav,.night .mark{opacity:.8}
+.night #head{background:#0A0A0A;color:var(--lit)}
+.night #head button:hover{background:var(--lit);color:#0A0A0A}
+.night #hint{color:var(--lit)}
+.night .words.sung{font-size:clamp(28px,3vw,46px)}
+.night .words.read{font-size:24px}
+.night .f-hand .words.read{font-size:34px}
+
+@media (max-width:1180px) and (min-width:761px){.racks{grid-template-columns:repeat(2,minmax(0,1fr))}.spine{height:46px}}
+
+/* ── 手机 ── */
+@media (max-width:760px){
+  :root{--tape:88px;--head:58px;--pad:20px}
+  .scene{flex-direction:column}
+  .top{height:54px}
+  .top nav{gap:20px}
+  .top .b-words{display:block}
+  .field{display:contents}
+  .field .top{order:0;padding:0 var(--pad)}
+  .plate{order:1;width:100%;height:35dvh;transition:height .45s var(--turn)}
+  .plate img{object-position:var(--x,50%) 13%}
+  .body{order:2;padding:0 var(--pad) calc(var(--head) + 12px)}
+  .about{padding-top:16px}
+  .who{margin-top:10px;font-size:15px}.note{font-size:15px;line-height:1.65}
+  .zh{font-size:27px}
+  .words{margin-top:14px}
+  .words.sung{font-size:24px}.words.read{font-size:19px}.f-hand .words.read{font-size:27px}
+  .v .body{padding-top:18px;gap:18px}
+  .v .about{gap:10px}
+  .v .note{max-height:15em}
+  .v .words.read{font-size:19px;padding-top:0}.v .words.sung{font-size:22px;padding-top:0}
+  .wordy .plate{height:0}
+  .wordy .note{display:none}
+  #head{left:0;right:0;transform:none}
+  #head button{flex:1;width:auto}
+  #head #play{flex:1.3}
+  #head #mode{flex:1.6;min-width:0;padding:0 6px;font-size:14px}
+  #time{min-width:0;flex:1.6;font-size:15px;gap:6px}
+  #hint{left:0;right:0;text-align:center;bottom:calc(var(--deck) + 2px)}
+  .night .field{max-width:none}
+  .racks{grid-template-columns:minmax(0,1fr);padding-bottom:40px}
+  .spine{height:48px}
+}
+@media (max-width:760px) and (max-height:720px){.plate{height:27dvh}.about{padding-top:10px}.zh{font-size:23px}.f-fell .who{margin-top:14px}}
+/* 横着拿的手机 */
+@media (max-height:520px) and (min-width:761px){
+  :root{--tape:64px;--head:46px}.top{height:46px}.note{display:none}.about{padding-top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene.in,#shelf{animation:none!important}.plate img,.spine,.words p,.plate{transition:none!important}
+}
